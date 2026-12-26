@@ -221,7 +221,7 @@
         const dated = posts.filter(p => p.date);
         const match = dated.filter(p => p.date.y === y && p.date.m === m).length;
         // gviz pulangkan tab pertama jika nama tak wujud — sahkan ikut tarikh
-        if (c.sheet && dated.length && match / dated.length < 0.5) continue;
+        if (c.sheet && (!dated.length || match / dated.length < 0.5)) continue;
         result = { posts, tab: c.sheet || `gid ${c.gid}`, error: null };
         if (dated.length && match / dated.length < 0.8) {
           result.warning = `${dated.length - match} daripada ${dated.length} post dalam tab ini bertarikh di luar ${key}. Semak lajur TARIKH.`;
