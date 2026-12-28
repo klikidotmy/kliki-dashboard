@@ -28,6 +28,7 @@
       '2026-03': 187278717,  '2026-04': 1100269545, '2026-05': 927526074,
       '2026-06': 867166240,  '2026-07': 203561696, '2026-08': 935231988,
       '2026-09': 1258728480, '2026-10': 1591275774, '2026-11': 192719563, '2026-12': 53461607,
+      '2027-01': 270127001,
     },
     // Calon nama tab untuk bulan yang tiada gid (contoh NOV'26, DIS'26)
     monthTabNames: {
@@ -36,7 +37,8 @@
       10: ['OKT', 'OCT'], 11: ['NOV'], 12: ['DIS', 'DEC'],
     },
 
-    linktree: { gid: 2026029153, range: 'A1:L40', year: 2026 },
+    // year = tahun lajur bulan pertama (MAC 2026). Lajur selepas DEC dikira tahun berikutnya (JAN = 2027).
+    linktree: { gid: 2026029153, range: 'A1:Z40', year: 2026 },
 
     outlets: ['KUL', 'AOR', 'SP', 'PDG'],
     outletNames: { KUL: 'Kulim', AOR: 'Alor Setar', SP: 'Sg. Petani', PDG: 'Pendang', HQ: 'HQ', REPOST: 'Repost' },

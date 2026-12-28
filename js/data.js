@@ -141,14 +141,17 @@
   };
   const MONTH_HDR = { JAN: 1, FEB: 2, MAC: 3, MAR: 3, APR: 4, MEI: 5, MAY: 5, JUN: 6, JUL: 7, OGOS: 8, OGS: 8, AUG: 8, SEPT: 9, SEP: 9, OKT: 10, OCT: 10, NOV: 11, DIS: 12, DEC: 12 };
   function parseLinktree(rows) {
-    // cari baris header bulan; jika gviz kosongkan header, guna kedudukan tetap (B=MAC ... K=DEC)
-    let colOf = {};
+    // cari baris header bulan; jika gviz kosongkan header, guna kedudukan tetap (B=MAC ... K=DEC, L=JAN tahun berikutnya)
+    // kunci = 'YYYY-MM': tahun naik satu setiap kali bulan berpusing balik (DEC -> JAN)
+    let colOf = {}, thn = CFG.linktree.year, lepas = 0;
+    const tambah = (m, i) => { if (m <= lepas) thn++; lepas = m; colOf[ym(thn, m)] = i; };
     for (const r of rows.slice(0, 5)) {
-      r.forEach((c, i) => { const k = (c || '').trim().toUpperCase(); if (MONTH_HDR[k] && i > 0) colOf[MONTH_HDR[k]] = i; });
+      colOf = {}; thn = CFG.linktree.year; lepas = 0;
+      r.forEach((c, i) => { const k = (c || '').trim().toUpperCase(); if (MONTH_HDR[k] && i > 0) tambah(MONTH_HDR[k], i); });
       if (Object.keys(colOf).length >= 3) break;
     }
-    if (Object.keys(colOf).length < 3) { colOf = {}; for (let m = 3; m <= 12; m++) colOf[m] = m - 2; }
-    const out = {}; // out[month][key]
+    if (Object.keys(colOf).length < 3) { colOf = {}; thn = CFG.linktree.year; lepas = 0; for (let i = 1; i <= 11; i++) tambah((i + 1) % 12 + 1, i); }
+    const out = {}; // out['YYYY-MM'][key]
     let last = null;
     for (const r of rows) {
       const label = (r[0] || '').trim();
@@ -315,7 +318,7 @@
     const f = inMonth(y, m);
     const S = k => (ds[k] || []).filter(f);
     const sup = S('supply'), cust = S('customer'), ba = S('beforeAfter'), lead = S('leads'), walk = S('walkin');
-    const lt = (ds.linktree || {})[m] && y === CFG.linktree.year ? ds.linktree[m] : null;
+    const lt = (ds.linktree || {})[ym(y, m)] || null;
     const res = {};
     for (const o of CFG.outlets) {
       const leads = sum(lead, r => r[o]);
