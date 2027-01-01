@@ -41,6 +41,9 @@
     linktree: { gid: 2026029153, range: 'A1:Z40', year: 2026 },
 
     outlets: ['KUL', 'AOR', 'SP', 'PDG'],
+    // Mulai 2027 Kelang Lama ialah outlet sendiri (outlet Lunas akan dibuka semula, perlu kunci dan target sendiri nanti).
+    // Kod dalaman kekal KUL. Nama ikut tahun bulan yang dipapar: setTahun() dipanggil setiap kali render.
+    setTahun(y) { this.outletNames.KUL = y >= 2027 ? 'Kelang Lama' : 'Kulim'; },
     outletNames: { KUL: 'Kulim', AOR: 'Alor Setar', SP: 'Sg. Petani', PDG: 'Pendang', HQ: 'HQ', REPOST: 'Repost' },
 
     // Target rasmi bulanan (dimuktamadkan 5 Okt 2026)
@@ -67,6 +70,23 @@
       ctrAction: 80,
       telegram: 1300,
       conversion: 40,
+
+      // Target lead & walk-in 2027 (brief Jan–Dis 2027): [lead, walk-in] setiap outlet. KUL = Kelang Lama.
+      // Bulan yang tiada di sini guna leads / walkin dalam `outlet` di bawah.
+      leadMonths: {
+        '2027-01': { KUL: [995, 382], AOR: [1185, 348], SP: [974, 358], PDG: [257, 108] },
+        '2027-02': { KUL: [890, 342], AOR: [1061, 312], SP: [872, 321], PDG: [230, 96] },
+        '2027-03': { KUL: [840, 322], AOR: [1000, 294], SP: [822, 303], PDG: [217, 91] },
+        '2027-04': { KUL: [1011, 388], AOR: [1204, 354], SP: [990, 364], PDG: [261, 109] },
+        '2027-05': { KUL: [1053, 404], AOR: [1254, 368], SP: [1031, 379], PDG: [272, 114] },
+        '2027-06': { KUL: [888, 341], AOR: [1058, 311], SP: [869, 320], PDG: [229, 96] },
+        '2027-07': { KUL: [722, 277], AOR: [861, 253], SP: [707, 260], PDG: [186, 78] },
+        '2027-08': { KUL: [851, 326], AOR: [1014, 298], SP: [833, 307], PDG: [219, 92] },
+        '2027-09': { KUL: [827, 317], AOR: [985, 289], SP: [810, 298], PDG: [213, 89] },
+        '2027-10': { KUL: [887, 340], AOR: [1057, 310], SP: [869, 320], PDG: [229, 96] },
+        '2027-11': { KUL: [1012, 388], AOR: [1205, 354], SP: [991, 365], PDG: [261, 109] },
+        '2027-12': { KUL: [1162, 446], AOR: [1384, 406], SP: [1138, 419], PDG: [300, 126] },
+      },
 
       outlet: {
         KUL: { rawPhone: 4, rawRepair: 2, customer: 52, beforeAfter: 26, leads: 780, walkin: 360, wa: 1500, location: 300 },

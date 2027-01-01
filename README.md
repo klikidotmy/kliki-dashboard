@@ -16,7 +16,7 @@ Kedua-dua sheet mesti dikongsi **"Anyone with the link → Viewer"** supaya app 
 ## Tukar target / tambah tab bulan baru
 
 Semua dalam `js/config.js`:
-- `targets` — target rasmi bulanan
+- `targets` — target rasmi bulanan. Lead & walk-in 2027 berbeza setiap bulan: `targets.leadMonths`
 - `monthTabs` — `gid` tab per-post ikut bulan. Bulan yang tiada dalam senarai akan dicari ikut nama tab (contoh `NOV'26`, `DIS'26`) dan disahkan ikut tarikh dalam tab.
 
 Semua formula KPI ada dalam `js/data.js`. `js/app.js` hanya paparan.

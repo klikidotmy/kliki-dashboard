@@ -406,6 +406,13 @@
     return { v, norm, pace: { tt: tt.days ? Math.min(1, tt.days / dim) : 1, out: leadDays ? Math.min(1, leadDays / dim) : 1 }, days: { tt: tt.days, leads: leadDays }, dim };
   }
 
+  // Target outlet untuk satu bulan. Lead & walk-in ikut leadMonths jika bulan itu ada, selain itu nilai tetap dalam `outlet`.
+  function outletTarget(x, k, y, m) {
+    const mth = (CFG.targets.leadMonths || {})[y + '-' + String(m).padStart(2, '0')];
+    if (mth && (k === 'leads' || k === 'walkin')) return mth[x][k === 'leads' ? 0 : 1];
+    return CFG.targets.outlet[x][k];
+  }
+
   const KPI_DEFS = [
     { id: 'views', label: 'TikTok Views', target: T => T.tiktokViews, pace: 'tt' },
     { id: 'likes', label: 'Likes', target: T => T.likes, pace: 'tt' },
@@ -419,8 +426,8 @@
     { id: 'ctrAction', label: 'CTR Action Linktree', target: T => T.ctrAction, unit: '%' },
     { id: 'telegram', label: 'Klik Telegram', target: T => T.telegram },
     { id: 'wa', label: 'Klik WhatsApp (4 outlet)', target: T => CFG.outlets.reduce((a, x) => a + T.outlet[x].wa, 0) },
-    { id: 'leads', label: 'Leads (4 outlet)', target: T => CFG.outlets.reduce((a, x) => a + T.outlet[x].leads, 0), pace: 'out' },
-    { id: 'walkin', label: 'Walk-in (4 outlet)', target: T => CFG.outlets.reduce((a, x) => a + T.outlet[x].walkin, 0), pace: 'out' },
+    { id: 'leads', label: 'Leads (4 outlet)', target: (T, y, m) => CFG.outlets.reduce((a, x) => a + outletTarget(x, 'leads', y, m), 0), pace: 'out' },
+    { id: 'walkin', label: 'Walk-in (4 outlet)', target: (T, y, m) => CFG.outlets.reduce((a, x) => a + outletTarget(x, 'walkin', y, m), 0), pace: 'out' },
     { id: 'conversion', label: 'Conversion', target: T => T.conversion, unit: '%' },
   ];
 
@@ -434,9 +441,9 @@
       const now = cur.norm(d.id), p = prev.norm(d.id), l = ly.norm(d.id);
       const mom = change(now, p), yoy = change(now, l);
       const improving = now != null && p != null ? now > p : null;
-      const st = status(actual, d.target(CFG.targets), pace, d.floor, improving);
-      const ratio = d.floor || actual == null ? null : actual / (d.target(CFG.targets) * Math.max(pace, 0.0001));
-      out[d.id] = { ...d, target: d.target(CFG.targets), actual, pace, mom, yoy, prev: p, nowN: now, lyN: l, status: st, ratio, partial: pace < 1 };
+      const st = status(actual, d.target(CFG.targets, y, m), pace, d.floor, improving);
+      const ratio = d.floor || actual == null ? null : actual / (d.target(CFG.targets, y, m) * Math.max(pace, 0.0001));
+      out[d.id] = { ...d, target: d.target(CFG.targets, y, m), actual, pace, mom, yoy, prev: p, nowN: now, lyN: l, status: st, ratio, partial: pace < 1 };
     }
     return out;
   }
@@ -602,7 +609,7 @@
     return res;
   }
 
-  const API = { company, companyCompare, scorecard, kpis, funnel, insights, monthCore, prevYM, change, parseCSV, num, parseDate, parseDaily, parsePosts, parseLinktree, KEYS, loadAll, loadMonthPosts, monthsAvailable, social, contentStats, outletStats, monthlySeries, status, tierOf, ym, daysIn };
+  const API = { outletTarget, company, companyCompare, scorecard, kpis, funnel, insights, monthCore, prevYM, change, parseCSV, num, parseDate, parseDaily, parsePosts, parseLinktree, KEYS, loadAll, loadMonthPosts, monthsAvailable, social, contentStats, outletStats, monthlySeries, status, tierOf, ym, daysIn };
   root.KD = API;
   if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

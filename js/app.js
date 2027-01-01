@@ -238,7 +238,7 @@
       let hit = 0, total = 0, miss = [], list = '';
       const vals = {};
       for (const [label, k] of OUTLET_ROWS) {
-        const tg = k === 'conversion' ? T.conversion : T.outlet[x][k];
+        const tg = k === 'conversion' ? T.conversion : KD.outletTarget(x, k, y, m);
         const a = o.outlets[x][k];
         if (tg == null) continue;
         if (a == null) { vals[k] = { a: null, tg, st: { level: 'na' } }; list += `<li><span class="st na">–</span><span class="k">${label}</span><span class="v">tiada data</span></li>`; continue; }
@@ -647,6 +647,7 @@
   let renderSeq = 0;
   async function render() {
     const seq = ++renderSeq;
+    if (state.month) CFG.setTahun(parseKey(state.month)[0]); // nama outlet ikut tahun
     document.querySelectorAll('.tabs button').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === state.tab);
       if (b.dataset.tab === state.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
